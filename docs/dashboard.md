@@ -41,6 +41,7 @@ Each game / host provides options to:
 * [Manage Backups](game-backup.md)
 * [Configure Game](game-config.md)
 * [Browse Files](files.md)
+* [Permissions System](permissions.md)
 * Uninstall Game
 
 ## Game Instances

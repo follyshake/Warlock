@@ -1,12 +1,39 @@
 const express = require('express');
 const { validate_session } = require('../../libs/validate_session.mjs');
+const {validatePermissions} = require('../../libs/validate_permissions.mjs');
 const { User } = require('../../db');
 const { logger } = require('../../libs/logger.mjs');
 
 const router = express.Router();
 
+// Get user by ID (include permissions)
+router.get('/:id', validate_session, validatePermissions(['user_management']), async (req, res) => {
+	try {
+		const id = req.params.id;
+		const user = await User.findByPk(id, {
+			attributes: ['id', 'username', 'secret_2fa', 'permissions', 'createdAt', 'updatedAt']
+		});
+		
+		if (!user) {
+			return res.json({ success: false, error: 'User not found' });
+		}
+		
+		return res.json({ success: true, data: {
+			id: user.id,
+			username: user.username,
+			secret_2fa: parseInt(user.id) === parseInt(req.user.id) ? user.secret_2fa : !!user.secret_2fa,
+			permissions: user.permissions,
+			createdAt: user.createdAt,
+			updatedAt: user.updatedAt
+		}});
+	} catch (e) {
+		logger.error('Error fetching user:', e);
+		return res.json({ success: false, error: String(e) });
+	}
+});
+
 // List users (omit password)
-router.get('/', validate_session, async (req, res) => {
+router.get('/', validate_session, validatePermissions(['user_management']), async (req, res) => {
 	try {
 		const users = await User.findAll({ attributes: ['id', 'username', 'secret_2fa', 'createdAt', 'updatedAt'] });
 		let userData = [];
@@ -27,7 +54,7 @@ router.get('/', validate_session, async (req, res) => {
 });
 
 // Create user
-router.post('/', validate_session, async (req, res) => {
+router.post('/', validate_session, validatePermissions(['user_management']), async (req, res) => {
 	const { username, password } = req.body || {};
 	if (!username || typeof username !== 'string' || username.trim().length === 0) {
 		return res.json({ success: false, error: 'Username is required' });
@@ -46,10 +73,10 @@ router.post('/', validate_session, async (req, res) => {
 	}
 });
 
-// Update username
-router.put('/:id', validate_session, async (req, res) => {
+// Update user (including username and permissions)
+router.put('/:id', validate_session, validatePermissions(['user_management']), async (req, res) => {
 	const id = req.params.id;
-	const { username } = req.body || {};
+	const { username, permissions } = req.body || {};
 	if (!username || typeof username !== 'string' || username.trim().length === 0) {
 		return res.json({ success: false, error: 'Username is required' });
 	}
@@ -59,8 +86,17 @@ router.put('/:id', validate_session, async (req, res) => {
 		const exists = await User.findOne({ where: { username } });
 		if (exists && exists.id !== user.id) return res.json({ success: false, error: 'Username already in use' });
 		user.username = username;
+		
+		// Update permissions if provided
+		if (permissions) {
+			user.permissions = {
+				...user.permissions, // Preserve any existing permissions not in the update
+				...permissions       // Override with new permissions
+			};
+		}
+		
 		await user.save();
-		return res.json({ success: true, data: { id: user.id, username: user.username } });
+		return res.json({ success: true, data: { id: user.id, username: user.username, permissions: user.permissions } });
 	} catch (e) {
 		logger.error('Error updating user:', e);
 		return res.json({ success: false, error: String(e) });
@@ -68,7 +104,7 @@ router.put('/:id', validate_session, async (req, res) => {
 });
 
 // Change password (admin reset)
-router.post('/:id/password', validate_session, async (req, res) => {
+router.post('/:id/password', validate_session, validatePermissions(['user_management']), async (req, res) => {
 	const id = req.params.id;
 	const { password } = req.body || {};
 	if (!password || typeof password !== 'string' || password.length < 8) {
@@ -87,7 +123,7 @@ router.post('/:id/password', validate_session, async (req, res) => {
 });
 
 // Reset 2FA authentication
-router.post('/:id/reset2fa', validate_session, async (req, res) => {
+router.post('/:id/reset2fa', validate_session, validatePermissions(['user_management']), async (req, res) => {
 	const id = req.params.id;
 
 	try {
@@ -104,7 +140,7 @@ router.post('/:id/reset2fa', validate_session, async (req, res) => {
 });
 
 // Delete user
-router.delete('/:id', validate_session, async (req, res) => {
+router.delete('/:id', validate_session, validatePermissions(['user_management']), async (req, res) => {
 	const id = req.params.id;
 	try {
 		const user = await User.findByPk(id);

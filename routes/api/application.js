@@ -1,5 +1,6 @@
 const express = require('express');
 const { validate_session } = require("../../libs/validate_session.mjs");
+const {validatePermissions} = require("../../libs/validate_permissions.mjs");
 const {cmdStreamer} = require("../../libs/cmd_streamer.mjs");
 const {validateHostApplication} = require("../../libs/validate_host_application.mjs");
 const {getAppInstaller} = require("../../libs/get_app_installer.mjs");
@@ -18,7 +19,7 @@ const router = express.Router();
  * Streams SSH output back to the client in real-time as text/event-stream (SSE-like chunks)
  * Route: PUT /api/application/install/:guid/:host
  */
-router.put('/:guid/:host', validate_session, (req, res) => {
+router.put('/:guid/:host', validate_session, validatePermissions(['app_management']), (req, res) => {
 	const guid = req.params.guid,
 		host = req.params.host,
 		options = req.body.options || [];

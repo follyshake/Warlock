@@ -1,5 +1,6 @@
 const express = require('express');
 const {validate_session} = require("../libs/validate_session.mjs");
+const {validatePermissions} = require("../libs/validate_permissions.mjs");
 const csrf = require('@dr.pogodin/csurf');
 const bodyParser = require('body-parser');
 const {Host} = require("../db");
@@ -17,7 +18,7 @@ router.get('/', validate_session, csrfProtection, (req, res) => {
 	res.render('host_add');
 });
 
-router.post('/', validate_session, parseForm, csrfProtection, (req, res) => {
+router.post('/', validate_session, validatePermissions(['host_management']), parseForm, csrfProtection, (req, res) => {
 	const {ip, retry} = req.body;
 
 	res.locals.csrfToken = req.csrfToken();

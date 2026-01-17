@@ -4,10 +4,12 @@ const {cmdRunner} = require("../../libs/cmd_runner.mjs");
 const {validateHostService} = require("../../libs/validate_host_service.mjs");
 const cache = require("../../libs/cache.mjs");
 
+const {validatePermissions} = require("../../libs/validate_permissions.mjs");
+
 const router = express.Router();
 
 // Service control endpoint (start/stop/restart) - now works with all applications dynamically
-router.post('/:guid/:host/:service', validate_session, (req, res) => {
+router.post('/:guid/:host/:service', validate_session, validatePermissions(['server_control']), (req, res) => {
 	const guid = req.params.guid,
 		host = req.params.host,
 		service = req.params.service;

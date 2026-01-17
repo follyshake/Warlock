@@ -51,11 +51,40 @@ function onEditUser(e) {
 	const id = e.currentTarget.dataset.id;
 	const row = e.currentTarget.closest('tr');
 	const username = row.children[0].innerText;
+	
 	document.getElementById('userModalTitle').innerText = 'Edit User';
 	document.getElementById('inputUsername').value = username;
 	document.getElementById('inputUserId').value = id;
 	document.getElementById('passwordRow').style.display = 'none';
+	
+	// Show permissions section and load user permissions
+	document.getElementById('permissionsSection').style.display = 'block';
+	loadUserPermissions(id);
+	
 	openModal(userModal);
+}
+
+function loadUserPermissions(userId) {
+	fetch(`/api/users/${userId}`)
+		.then(res => res.json())
+		.then(data => {
+			if (data.success && data.data) {
+				const permissions = data.data.permissions || {};
+				
+				// Set checkbox states based on permissions
+				document.getElementById('permServerControl').checked = permissions.server_control !== false;
+				document.getElementById('permFileAccess').checked = permissions.file_access !== false;
+				document.getElementById('permHostManagement').checked = permissions.host_management !== false;
+				document.getElementById('permAppManagement').checked = permissions.app_management !== false;
+				document.getElementById('permUserManagement').checked = permissions.user_management !== false;
+				document.getElementById('permBackupManagement').checked = permissions.backup_management !== false;
+				document.getElementById('permFirewallManagement').checked = permissions.firewall_management !== false;
+				document.getElementById('permCronManagement').checked = permissions.cron_management !== false;
+			}
+		})
+		.catch(error => {
+			console.error('Error loading user permissions:', error);
+		});
 }
 
 function onChangePassword(e) {
@@ -107,6 +136,10 @@ if (btnCreateUser) {
 		document.getElementById('inputPassword').value = '';
 		document.getElementById('inputUserId').value = '';
 		document.getElementById('passwordRow').style.display = '';
+		
+		// Hide permissions section for new user creation
+		document.getElementById('permissionsSection').style.display = 'none';
+		
 		openModal(userModal);
 	});
 }
@@ -122,14 +155,41 @@ document.getElementById('saveUserBtn').addEventListener('click', async () => {
 	const id = document.getElementById('inputUserId').value;
 	const username = document.getElementById('inputUsername').value.trim();
 	const password = document.getElementById('inputPassword').value;
+	
 	if (!username) { showToast('error', 'Username is required'); return; }
 	if (!id && (!password || password.length < 8)) { showToast('error', 'Password is required and must be at least 8 chars'); return; }
+	
 	try {
 		let res;
+		let permissions = {};
+		
+		// If editing an existing user, collect permission data
 		if (id) {
-			res = await fetch(`/api/users/${id}`, { method: 'PUT', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ username }) });
+			permissions = {
+				server_control: document.getElementById('permServerControl').checked,
+				file_access: document.getElementById('permFileAccess').checked,
+				host_management: document.getElementById('permHostManagement').checked,
+				app_management: document.getElementById('permAppManagement').checked,
+				user_management: document.getElementById('permUserManagement').checked,
+				backup_management: document.getElementById('permBackupManagement').checked,
+				firewall_management: document.getElementById('permFirewallManagement').checked,
+				cron_management: document.getElementById('permCronManagement').checked
+			};
+		}
+		
+		if (id) {
+			// Update user and permissions
+			res = await fetch(`/api/users/${id}`, { 
+				method: 'PUT', 
+				headers: {'Content-Type':'application/json'}, 
+				body: JSON.stringify({ username, permissions }) 
+			});
 		} else {
-			res = await fetch('/api/users', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ username, password }) });
+			res = await fetch('/api/users', { 
+				method: 'POST', 
+				headers: {'Content-Type':'application/json'}, 
+				body: JSON.stringify({ username, password }) 
+			});
 		}
 		const data = await res.json();
 		if (!data.success) throw new Error(data.error || 'Request failed');

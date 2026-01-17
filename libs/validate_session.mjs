@@ -20,6 +20,7 @@ export const validate_session = (req, res, next) => {
 				req.user = {
 					id: user.id,
 					username: user.username,
+					permissions: user.permissions,
 					// Add other non-sensitive fields as needed
 				};
 

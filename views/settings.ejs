@@ -93,6 +93,51 @@
                 <input id="inputPassword" type="password" />
             </div>
             <input type="hidden" id="inputUserId" />
+            
+            <!-- Permissions Section -->
+            <div id="permissionsSection" style="display:none; margin-top: 20px;">
+                <h4>User Permissions</h4>
+                <div class="form-group">
+                    <label class="checkbox-label">
+                        <input type="checkbox" id="permServerControl" /> <span>Server Control (Start/Stop)</span>
+                    </label>
+                </div>
+                <div class="form-group">
+                    <label class="checkbox-label">
+                        <input type="checkbox" id="permFileAccess" /> <span>File Access</span>
+                    </label>
+                </div>
+                <div class="form-group">
+                    <label class="checkbox-label">
+                        <input type="checkbox" id="permHostManagement" /> <span>Host Management</span>
+                    </label>
+                </div>
+                <div class="form-group">
+                    <label class="checkbox-label">
+                        <input type="checkbox" id="permAppManagement" /> <span>Application Management</span>
+                    </label>
+                </div>
+                <div class="form-group">
+                    <label class="checkbox-label">
+                        <input type="checkbox" id="permUserManagement" /> <span>User Management</span>
+                    </label>
+                </div>
+                <div class="form-group">
+                    <label class="checkbox-label">
+                        <input type="checkbox" id="permBackupManagement" /> <span>Backup Management</span>
+                    </label>
+                </div>
+                <div class="form-group">
+                    <label class="checkbox-label">
+                        <input type="checkbox" id="permFirewallManagement" /> <span>Firewall Management</span>
+                    </label>
+                </div>
+                <div class="form-group">
+                    <label class="checkbox-label">
+                        <input type="checkbox" id="permCronManagement" /> <span>Cron Management</span>
+                    </label>
+                </div>
+            </div>
         </div>
         <div class="modal-footer">
             <button id="saveUserBtn" class="action-save">Save</button>

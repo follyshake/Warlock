@@ -4,10 +4,12 @@ const {cmdRunner} = require("../../libs/cmd_runner.mjs");
 const {Host} = require('../../db');
 const {logger} = require('../../libs/logger.mjs');
 
+const {validatePermissions} = require("../../libs/validate_permissions.mjs");
+
 const router = express.Router();
 
 // File browser endpoints
-router.get('/:host', validate_session, (req, res) => {
+router.get('/:host', validate_session, validatePermissions(['file_access']), (req, res) => {
 	const requestedPath = req.query.path || '/root';
 	const host = req.params.host;
 

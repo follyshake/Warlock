@@ -18,6 +18,19 @@ const User = sequelize.define('User', {
 	secret_2fa: {
 		type: DataTypes.STRING,
 		allowNull: true
+	},
+	permissions: {
+		type: DataTypes.JSON,
+		defaultValue: {
+			server_control: true,      // права на управление сервером (старт, стоп)
+			file_access: true,         // права на доступ к файлам сервера
+			host_management: true,     // права на добавление/удаление хостов
+			app_management: true,      // права на добавление/удаление игровых серверов
+			user_management: true,     // права на управление пользователями
+			backup_management: true,   // права на управление бэкапами
+			firewall_management: true, // права на управление фаерволом
+			cron_management: true      // права на управление cron задачами
+		}
 	}
 }, {
 	hooks: {

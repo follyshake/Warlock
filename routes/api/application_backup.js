@@ -1,5 +1,6 @@
 const express = require('express');
 const {validate_session} = require("../../libs/validate_session.mjs");
+const {validatePermissions} = require("../../libs/validate_permissions.mjs");
 const {cmdStreamer} = require("../../libs/cmd_streamer.mjs");
 const {validateHostApplication} = require("../../libs/validate_host_application.mjs");
 const {logger} = require('../../libs/logger.mjs');
@@ -10,7 +11,7 @@ const router = express.Router();
  * POST /api/application/backup/:guid/:host
  * Trigger a backup on the remote host. No filename required; manage.py will pick one.
  */
-router.post('/:guid/:host', validate_session, (req, res) => {
+router.post('/:guid/:host', validate_session, validatePermissions(['backup_management']), (req, res) => {
 	const guid = req.params.guid,
 		host = req.params.host;
 
@@ -43,7 +44,7 @@ router.post('/:guid/:host', validate_session, (req, res) => {
  * PUT /api/application/backup/:guid/:host
  * Restore a named backup on the remote host. Expects req.body.filename (basename only).
  */
-router.put('/:guid/:host', validate_session, (req, res) => {
+router.put('/:guid/:host', validate_session, validatePermissions(['backup_management']), (req, res) => {
 	const guid = req.params.guid,
 		host = req.params.host,
 		filename = req.body && req.body.filename ? String(req.body.filename).trim() : '';
